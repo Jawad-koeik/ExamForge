@@ -1,0 +1,57 @@
+name: examforge
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: examforge_db
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:?Create .env first, see .env.example}
+      MYSQL_USER: ${DB_USER:?Create .env first, see .env.example}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Create .env first, see .env.example}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Create .env first, see .env.example}
+    ports:
+      # 3306 and 3307 are often taken by other MySQL servers, so we use 3308.
+      - "127.0.0.1:3308:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 forces a network check, which only passes once setup is finished.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  backend:
+    build: ./backend
+    container_name: examforge_backend
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      # File changes made on Windows are only noticed in the container by polling.
+      WATCHFILES_FORCE_POLLING: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: examforge_frontend
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
