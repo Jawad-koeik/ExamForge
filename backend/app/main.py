@@ -4,11 +4,13 @@ from fastapi import FastAPI, Response, status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.auth import router as auth_router
 from app.database import engine
 
 logger = logging.getLogger("uvicorn.error")
 
 app = FastAPI(title="ExamForge API")
+app.include_router(auth_router)
 
 
 @app.get("/health")

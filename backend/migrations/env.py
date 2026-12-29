@@ -2,6 +2,7 @@ from logging.config import fileConfig
 
 from alembic import context
 
+import app.models  # noqa: F401  (tells Alembic about our tables)
 from app.database import Base, engine
 
 if context.config.config_file_name is not None:

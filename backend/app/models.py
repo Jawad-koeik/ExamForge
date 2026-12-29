@@ -1,0 +1,33 @@
+from datetime import UTC, datetime
+
+from sqlalchemy import DateTime, String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.database import Base
+
+# MySQL normally treats "jose" and "josé" as equal. Emails must match exactly.
+Email = String(254, collation="utf8mb4_0900_as_cs")
+
+
+def utc_now() -> datetime:
+    """The current UTC time, without a time zone because MySQL doesn't store one."""
+    return datetime.now(UTC).replace(tzinfo=None)
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(Email, unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+
+
+class FailedLogin(Base):
+    """A recent wrong password, counted to slow down password guessing."""
+
+    __tablename__ = "failed_logins"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(Email, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, index=True)

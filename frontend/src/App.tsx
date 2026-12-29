@@ -1,47 +1,33 @@
 import { useQuery } from '@tanstack/react-query'
+import { Navigate, Route, Routes } from 'react-router'
 
-type Health = { backend: string; database: string }
-
-async function fetchHealth(): Promise<Health> {
-  const response = await fetch('/api/health')
-  // 503 means the backend is running but the database is not.
-  if (!response.ok && response.status !== 503) {
-    throw new Error(`Health check failed with status ${response.status}`)
-  }
-  return response.json()
-}
-
-function Status({ name, ok }: { name: string; ok: boolean }) {
-  return (
-    <li className="flex justify-between gap-8">
-      <span>{name}</span>
-      <span className={ok ? 'text-green-700' : 'text-red-700'}>
-        {ok ? 'Connected' : 'Not connected'}
-      </span>
-    </li>
-  )
-}
+import { getMe } from './api'
+import AuthPage from './pages/AuthPage'
+import HomePage from './pages/HomePage'
 
 export default function App() {
-  const health = useQuery({
-    queryKey: ['health'],
-    queryFn: fetchHealth,
-    refetchInterval: 5000,
-    retry: false,
-  })
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe, retry: false })
 
+  if (me.isPending) return <p className="p-8">Loading...</p>
+  if (me.isLoadingError) {
+    return (
+      <div role="alert" className="p-8">
+        <p>ExamForge can't reach the server.</p>
+        <button className="mt-2 underline" onClick={() => me.refetch()}>
+          Try again
+        </button>
+      </div>
+    )
+  }
+
+  const user = me.data
+  const home = <Navigate to="/" replace />
   return (
-    <main className="mx-auto max-w-md p-8">
-      <h1 className="text-3xl font-bold">ExamForge</h1>
-      <p className="mt-2 text-gray-600">Summaries and exams from your course PDFs.</p>
-      {health.isPending ? (
-        <p className="mt-6">Checking the connection...</p>
-      ) : (
-        <ul className="mt-6 space-y-2">
-          <Status name="Backend" ok={!health.isError && health.data.backend === 'ok'} />
-          <Status name="Database" ok={!health.isError && health.data.database === 'ok'} />
-        </ul>
-      )}
-    </main>
+    <Routes>
+      <Route path="/" element={user ? <HomePage user={user} /> : <Navigate to="/login" replace />} />
+      <Route path="/login" element={user ? home : <AuthPage key="login" mode="login" />} />
+      <Route path="/signup" element={user ? home : <AuthPage key="signup" mode="signup" />} />
+      <Route path="*" element={home} />
+    </Routes>
   )
 }

@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings
 from sqlalchemy import URL
 
@@ -10,6 +11,15 @@ class Settings(BaseSettings):
     db_name: str
     db_user: str
     db_password: str
+
+    # Signs the login cookie. Anyone who knows it can log in as any user.
+    secret_key: str = Field(min_length=32)
+    session_days: int = 7
+    # Must be true online, so the cookie is only sent over HTTPS.
+    cookie_secure: bool = False
+
+    max_failed_logins: int = 10
+    failed_login_window_minutes: int = 15
 
     @property
     def database_url(self) -> URL:

@@ -20,6 +20,7 @@ The database and PDFs use Docker volumes, so they survive restarts.
 | Table | Main contents |
 | --- | --- |
 | `users` | email, password hash |
+| `failed_logins` | email, time of each recent wrong password |
 | `courses` | owner, name, subject, level, language |
 | `documents` | course, file name, page count, status |
 | `chapters` | document, title, start page, end page |
@@ -54,7 +55,7 @@ Slow requests return a job number, and the website checks its progress.
 ## 6. Security
 - Passwords hashed with argon2.
 - Login token in an httpOnly, SameSite cookie, Secure when online.
-- Limited login attempts.
+- Limited login attempts: 10 wrong passwords block that email for 15 minutes.
 - Ownership checked on every request; other users' content returns "not found".
 - PDFs stored under random names, never publicly accessible.
 - PDF text is treated as untrusted data, because it could contain hidden instructions for the AI.

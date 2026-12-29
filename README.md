@@ -57,7 +57,7 @@ The AI layer is swappable: Gemini first, with Groq, OpenRouter or a local Ollama
 ## Quick start
 
 ```bash
-cp .env.example .env   # add your AI provider key
+cp .env.example .env   # then set the passwords and SECRET_KEY in .env
 docker compose up
 ```
 
