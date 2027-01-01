@@ -11,6 +11,9 @@ pymysql==1.2.4
 cryptography==51.0.1
 argon2-cffi==25.1.0
 pyjwt==2.15.1
+# Reads uploaded files from web requests
+python-multipart==0.0.37
+pypdfium2==5.16.1
 
 # Tests and code checks
 pytest==9.2.0

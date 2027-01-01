@@ -4,7 +4,7 @@
 - **Backend:** Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic
 - **Database:** MySQL 8.4, `utf8mb4` text for accents and symbols
 - **Frontend:** React, TypeScript, Vite, Tailwind, TanStack Query
-- **PDF and export:** PyMuPDF, WeasyPrint, python-docx
+- **PDF and export:** pypdfium2, WeasyPrint, python-docx
 - **AI:** Gemini first, behind `LLMProvider` and `Embedder` interfaces
 
 ## 2. Containers

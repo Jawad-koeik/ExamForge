@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import SessionDep
-from app.models import FailedLogin, User, utc_now
+from app.models import Course, FailedLogin, User, utc_now
 from app.schemas import DeleteAccountRequest, LoginRequest, SignupRequest, UserResponse
 from app.security import (
     create_session_token,
@@ -16,6 +16,7 @@ from app.security import (
     read_session_token,
     verify_password,
 )
+from app.storage import delete_pdf_files, lock_stored_names
 
 COOKIE_NAME = "examforge_session"
 
@@ -119,6 +120,13 @@ def delete_account(
 ) -> None:
     if check_password(session, user.email, data.password) is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong password.")
+    # Locking the account stops a new course from being added while we delete.
+    session.execute(select(User.id).where(User.id == user.id).with_for_update())
+    course_ids = list(
+        session.scalars(select(Course.id).where(Course.owner_id == user.id).with_for_update())
+    )
+    stored_names = lock_stored_names(session, course_ids)
     session.delete(user)
     session.commit()
+    delete_pdf_files(stored_names)
     clear_session_cookie(response)

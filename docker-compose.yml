@@ -44,6 +44,8 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./backend:/app
+      # The uploaded PDFs. Only the backend can read them.
+      - pdf_data:/data/pdfs
     depends_on:
       db:
         condition: service_healthy
@@ -61,3 +63,4 @@ services:
 
 volumes:
   db_data:
+  pdf_data:

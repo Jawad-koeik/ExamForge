@@ -1,6 +1,6 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 LowercaseEmail = Annotated[EmailStr, AfterValidator(str.lower)]
 
@@ -24,3 +24,24 @@ class UserResponse(BaseModel):
 
     id: int
     email: str
+
+
+class CourseData(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+    subject: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    level: Literal["school", "university"]
+    language: Literal["english", "french"]
+
+
+class CourseResponse(CourseData):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+
+
+class DocumentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    file_name: str
+    page_count: int

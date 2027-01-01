@@ -1,8 +1,12 @@
 import os
+import shutil
+import tempfile
 from pathlib import Path
 
-# Must run before the app is imported: tests delete data, so they never use the real database.
+# Must run before the app is imported: tests delete data, so they never use
+# the real database or the real PDF files.
 os.environ["DB_NAME"] = "examforge_test"
+os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="examforge-test-")
 
 import pytest
 from alembic import command
@@ -10,6 +14,7 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
+from app.config import settings
 from app.database import Base, engine
 from app.main import app
 
@@ -33,6 +38,8 @@ def database(alembic_config):
         )
     command.downgrade(alembic_config, "base")
     command.upgrade(alembic_config, "head")
+    yield
+    shutil.rmtree(settings.upload_dir)
 
 
 @pytest.fixture(autouse=True)
@@ -40,6 +47,8 @@ def empty_tables(database):
     with engine.begin() as connection:
         for table in reversed(Base.metadata.sorted_tables):
             connection.execute(table.delete())
+    for file in settings.upload_dir.iterdir():
+        file.unlink()
 
 
 @pytest.fixture

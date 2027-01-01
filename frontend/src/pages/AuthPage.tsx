@@ -25,7 +25,11 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const queryClient = useQueryClient()
   const submit = useMutation({
     mutationFn: mode === 'login' ? login : signup,
-    onSuccess: (user) => queryClient.setQueryData(['me'], user),
+    onSuccess: (user) => {
+      // Forget what the previous user of this browser loaded, such as their courses.
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' })
+      queryClient.setQueryData(['me'], user)
+    },
   })
   const { title, question, otherPath, otherTitle } = text[mode]
   const isSignup = mode === 'signup'

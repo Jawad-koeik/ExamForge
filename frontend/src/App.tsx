@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router'
 
 import { getMe } from './api'
 import AuthPage from './pages/AuthPage'
+import CoursePage from './pages/CoursePage'
 import HomePage from './pages/HomePage'
 
 export default function App() {
@@ -25,6 +26,10 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={user ? <HomePage user={user} /> : <Navigate to="/login" replace />} />
+      <Route
+        path="/courses/:courseId"
+        element={user ? <CoursePage /> : <Navigate to="/login" replace />}
+      />
       <Route path="/login" element={user ? home : <AuthPage key="login" mode="login" />} />
       <Route path="/signup" element={user ? home : <AuthPage key="signup" mode="signup" />} />
       <Route path="*" element={home} />

@@ -5,12 +5,16 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.auth import router as auth_router
+from app.courses import router as courses_router
 from app.database import engine
+from app.limits import RequestSizeLimit
 
 logger = logging.getLogger("uvicorn.error")
 
 app = FastAPI(title="ExamForge API")
+app.add_middleware(RequestSizeLimit)
 app.include_router(auth_router)
+app.include_router(courses_router)
 
 
 @app.get("/health")

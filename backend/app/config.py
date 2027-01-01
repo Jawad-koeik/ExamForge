@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic import Field
 from pydantic_settings import BaseSettings
 from sqlalchemy import URL
@@ -20,6 +22,15 @@ class Settings(BaseSettings):
 
     max_failed_logins: int = 10
     failed_login_window_minutes: int = 15
+
+    # A Docker volume. Nothing in this folder is public.
+    upload_dir: Path = Path("/data/pdfs")
+    max_pdf_mb: int = 50
+    max_pdf_pages: int = 300
+
+    @property
+    def max_pdf_bytes(self) -> int:
+        return self.max_pdf_mb * 1024 * 1024
 
     @property
     def database_url(self) -> URL:

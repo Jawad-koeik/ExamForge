@@ -4,7 +4,7 @@
 
 ExamForge is a full-stack web app for students and teachers, at school or university. Upload your course PDFs, pick chapters, and get a summary to study from, an exam to practise in the app, or a ready-to-print exam with an answer key and marking scheme. Built by a CS student who also teaches high school biology and chemistry, to solve a real problem in my own classes.
 
-> Status: in development (milestone 1 of 10).
+> Status: in development (milestone 2 of 10).
 
 ## Features
 
@@ -46,7 +46,7 @@ The AI layer is swappable: Gemini first, with Groq, OpenRouter or a local Ollama
 | --- | --- |
 | Backend | Python 3.12, FastAPI, Pydantic v2 |
 | Database | MySQL 8.4, NumPy for similarity search, SQLAlchemy 2, Alembic |
-| PDF | PyMuPDF |
+| PDF | pypdfium2 |
 | AI | Own LLMProvider and Embedder interfaces with adapters |
 | Frontend | React, TypeScript, Vite, Tailwind, TanStack Query |
 | Export | WeasyPrint, python-docx |
